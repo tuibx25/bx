@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Vật lí 10 - Bài 4: Xác định phương hướng</title>
+    <style>
+        /* Bảng màu giới hạn */
+        :root {
+            --black: #000000;
+            --white: #FFFFFF;
+            --brown-light: #8B5A2B;
+            --brown-dark: #8B4513;
+            --gray-bg: #F5F5F5;
+            --beige: #F5F5DC;
+            --wheat: #F5DEB3;
+            --gray-border: #D3D3D3;
+            --blue-light: #0066CC;
+            --blue-dark: #004488;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--gray-bg);
+            color: var(--black);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--gray-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: var(--blue-dark);
+            text-align: center;
+            border-bottom: 3px solid var(--blue-light);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center; 
+            margin-bottom: 30px;
+            color: var(--brown-dark);
+            font-weight: bold;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--beige);
+            border: 1px solid var(--gray-border);
+            border-left: 5px solid var(--brown-light);
+            transition: all 0.3s ease;
+        }
+
+        .question p {
+            font-weight: bold;
+            margin-top: 0;
+            color: var(--black);
+        }
+
+        /* Trạng thái câu đúng dùng tông màu Xanh dương */
+        .question.correct {
+            border-left-color: var(--blue-light);
+            background-color: var(--white);
+            border-color: var(--blue-light);
+        }
+
+        /* Trạng thái câu sai dùng tông màu Nâu */
+        .question.incorrect {
+            border-left-color: var(--brown-dark);
+            background-color: var(--wheat);
+            border-color: var(--brown-dark);
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            background-color: var(--white);
+            border: 1px solid transparent;
+        }
+
+        .options label:hover {
+            background-color: var(--gray-bg);
+            border: 1px solid var(--gray-border);
+        }
+
+        /* Đổi màu nền của option được chọn */
+        .options input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: var(--blue-dark);
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--blue-light);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--blue-light);
+            color: var(--white);
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--blue-dark);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--white);
+            background-color: var(--blue-dark);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 12px;
+            padding-top: 10px;
+            font-size: 0.95em;
+            color: var(--brown-dark);
+            border-top: 1px dashed var(--gray-border);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trắc nghiệm Bài 4: Xác định phương hướng</h1>
+    <p class="subtitle">Chuyên đề Vật lí 10 - Trái Đất và Bầu Trời</p>
+
+    <form id="quiz-form">
+        <!-- Câu 1 -->
+        <div class="question" id="q1">
+            <p>1. Để xác định phương hướng trên biển hoặc trên sa mạc khi không có la bàn và thiết bị định vị, người ta thường dựa vào đâu?</p>
+            <div class="options">
+                <label><input type="radio" name="q1" value="A"> A. Quan sát hướng gió</label>
+                <label><input type="radio" name="q1" value="B"> B. Quan sát bầu trời sao ban đêm</label>
+                <label><input type="radio" name="q1" value="C"> C. Quan sát dòng chảy của nước</label>
+                <label><input type="radio" name="q1" value="D"> D. Quan sát hướng di chuyển của các loài chim</label>
+            </div>
+            <div class="explanation">Đáp án: B (Theo phần mở đầu bài học).</div>
+        </div>
+
+        <!-- Câu 2 -->
+        <div class="question" id="q2">
+            <p>2. Đến nay, các nhà thiên văn đã đặt tên và hình ảnh tưởng tượng cho khoảng bao nhiêu chòm sao?</p>
+            <div class="options">
+                <label><input type="radio" name="q2" value="A"> A. 68 chòm sao</label>
+                <label><input type="radio" name="q2" value="B"> B. 78 chòm sao</label>
+                <label><input type="radio" name="q2" value="C"> C. 88 chòm sao</label>
+                <label><input type="radio" name="q2" value="D"> D. 98 chòm sao</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 34 - Mục I).</div>
+        </div>
+
+        <!-- Câu 3 -->
+        <div class="question" id="q3">
+            <p>3. Khi quan sát từ Trái Đất, các chòm sao có đặc điểm chuyển động như thế nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q3" value="A"> A. Từ Tây sang Đông</label>
+                <label><input type="radio" name="q3" value="B"> B. Từ Đông sang Tây</label>
+                <label><input type="radio" name="q3" value="C"> C. Từ Bắc xuống Nam</label>
+                <label><input type="radio" name="q3" value="D"> D. Từ Nam lên Bắc</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 34 - Mục I).</div>
+        </div>
+
+        <!-- Câu 4 -->
+        <div class="question" id="q4">
+            <p>4. Ngôi sao nào gần như không thay đổi vị trí khi quan sát từ Trái Đất, giúp xác định hướng Bắc?</p>
+            <div class="options">
+                <label><input type="radio" name="q4" value="A"> A. Sao Thiên Hậu</label>
+                <label><input type="radio" name="q4" value="B"> B. Sao Gấu Lớn</label>
+                <label><input type="radio" name="q4" value="C"> C. Sao Bắc Cực</label>
+                <label><input type="radio" name="q4" value="D"> D. Sao Gấu Bé</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 34 - Mục I).</div>
+        </div>
+
+        <!-- Câu 5 -->
+        <div class="question" id="q5">
+            <p>5. Chòm sao Gấu Lớn được tạo thành từ bao nhiêu ngôi sao chính?</p>
+            <div class="options">
+                <label><input type="radio" name="q5" value="A"> A. 5 ngôi sao</label>
+                <label><input type="radio" name="q5" value="B"> B. 7 ngôi sao</label>
+                <label><input type="radio" name="q5" value="C"> C. 9 ngôi sao</label>
+                <label><input type="radio" name="q5" value="D"> D. 12 ngôi sao</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 36 - Mục II).</div>
+        </div>
+
+        <!-- Câu 6 -->
+        <div class="question" id="q6">
+            <p>6. Chòm sao Gấu Lớn dễ quan sát nhất vào mùa nào trong năm?</p>
+            <div class="options">
+                <label><input type="radio" name="q6" value="A"> A. Mùa Xuân</label>
+                <label><input type="radio" name="q6" value="B"> B. Mùa Hạ</label>
+                <label><input type="radio" name="q6" value="C"> C. Mùa Thu</label>
+                <label><input type="radio" name="q6" value="D"> D. Mùa Đông</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 36 - Mục II).</div>
+        </div>
+
+        <!-- Câu 7 -->
+        <div class="question" id="q7">
+            <p>7. Ở nước ta, dụng cụ lao động nào có hình dạng giống hình nối 7 ngôi sao chính của chòm sao Gấu Lớn?</p>
+            <div class="options">
+                <label><input type="radio" name="q7" value="A"> A. Cái cuốc</label>
+                <label><input type="radio" name="q7" value="B"> B. Cái liềm</label>
+                <label><input type="radio" name="q7" value="C"> C. Cái gàu (gáo)</label>
+                <label><input type="radio" name="q7" value="D"> D. Cái cày</label>
+            </div>
+            <div class="explanation">Đáp án: C (Câu hỏi thảo luận trang 36).</div>
+        </div>
+
+        <!-- Câu 8 -->
+        <div class="question" id="q8">
+            <p>8. Ngôi sao ở cuối đuôi của chòm sao Gấu Bé chính là:</p>
+            <div class="options">
+                <label><input type="radio" name="q8" value="A"> A. Sao Thiên Hậu</label>
+                <label><input type="radio" name="q8" value="B"> B. Sao Bắc Cực</label>
+                <label><input type="radio" name="q8" value="C"> C. Sao Gấu Lớn</label>
+                <label><input type="radio" name="q8" value="D"> D. Sao Thiên Nga</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 37 - Mục III).</div>
+        </div>
+
+        <!-- Câu 9 -->
+        <div class="question" id="q9">
+            <p>9. Chòm sao Thiên Hậu được tạo thành từ 5 ngôi sao, có hình dạng giống chữ cái nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q9" value="A"> A. Chữ V hoặc chữ L</label>
+                <label><input type="radio" name="q9" value="B"> B. Chữ W hoặc chữ M</label>
+                <label><input type="radio" name="q9" value="C"> C. Chữ S hoặc chữ Z</label>
+                <label><input type="radio" name="q9" value="D"> D. Chữ U hoặc chữ C</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 37 - Mục IV).</div>
+        </div>
+
+        <!-- Câu 10 -->
+        <div class="question" id="q10">
+            <p>10. Để xác định sao Bắc Cực thông qua chòm sao Gấu Lớn, ta kéo dài đoạn thẳng nối hai ngôi sao β và α một khoảng bằng bao nhiêu lần khoảng cách giữa chúng?</p>
+            <div class="options">
+                <label><input type="radio" name="q10" value="A"> A. 3 lần</label>
+                <label><input type="radio" name="q10" value="B"> B. 5 lần</label>
+                <label><input type="radio" name="q10" value="C"> C. 7 lần</label>
+                <label><input type="radio" name="q10" value="D"> D. 9 lần</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 38 - Mục V, Cách 1).</div>
+        </div>
+
+        <!-- Câu 11 -->
+        <div class="question" id="q11">
+            <p>11. Để xác định sao Bắc Cực thông qua chòm sao Thiên Hậu, ta kẻ đoạn thẳng vuông góc với đoạn γδ và lấy một đoạn có độ dài bằng bao nhiêu lần đoạn γδ?</p>
+            <div class="options">
+                <label><input type="radio" name="q11" value="A"> A. 5 lần</label>
+                <label><input type="radio" name="q11" value="B"> B. 7 lần</label>
+                <label><input type="radio" name="q11" value="C"> C. 9 lần</label>
+                <label><input type="radio" name="q11" value="D"> D. 11 lần</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 38 - Mục V, Cách 2).</div>
+        </div>
+
+        <!-- Câu 12 -->
+        <div class="question" id="q12">
+            <p>12. Nhận định nào sau đây là <b>đúng</b> về sao Bắc Cực?</p>
+            <div class="options">
+                <label><input type="radio" name="q12" value="A"> A. Là ngôi sao sáng nhất trên bầu trời.</label>
+                <label><input type="radio" name="q12" value="B"> B. Rất dễ quan sát bằng mắt thường.</label>
+                <label><input type="radio" name="q12" value="C"> C. Là một ngôi sao tương đối mờ, khó quan sát bằng mắt thường.</label>
+                <label><input type="radio" name="q12" value="D"> D. Nằm ở đuôi của chòm sao Gấu Lớn.</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 38 - Hộp "Em có biết").</div>
+        </div>
+
+        <!-- Câu 13 -->
+        <div class="question" id="q13">
+            <p>13. Chòm sao Thiên Hậu thường mọc lúc chập tối từ tháng mấy?</p>
+            <div class="options">
+                <label><input type="radio" name="q13" value="A"> A. Tháng 3</label>
+                <label><input type="radio" name="q13" value="B"> B. Tháng 6</label>
+                <label><input type="radio" name="q13" value="C"> C. Tháng 9</label>
+                <label><input type="radio" name="q13" value="D"> D. Tháng 12</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 38).</div>
+        </div>
+
+        <!-- Câu 14 -->
+        <div class="question" id="q14">
+            <p>14. Bản đồ sao là gì?</p>
+            <div class="options">
+                <label><input type="radio" name="q14" value="A"> A. Bản đồ địa hình các hành tinh.</label>
+                <label><input type="radio" name="q14" value="B"> B. Hình ảnh các chòm sao được định vị trên bầu trời dựa vào vị trí quan sát.</label>
+                <label><input type="radio" name="q14" value="C"> C. Bản đồ các vì sao chổi trong hệ Mặt Trời.</label>
+                <label><input type="radio" name="q14" value="D"> D. Thiết bị dùng để đo khoảng cách giữa các ngôi sao.</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 34 - Mục I).</div>
+        </div>
+
+        <!-- Câu 15 -->
+        <div class="question" id="q15">
+            <p>15. Ở bán cầu Nam của Trái Đất, có thể quan sát thấy sao Bắc Cực không?</p>
+            <div class="options">
+                <label><input type="radio" name="q15" value="A"> A. Có, vì nó nằm rất cao trên bầu trời.</label>
+                <label><input type="radio" name="q15" value="B"> B. Không, vì nó nằm ở gần phía cực Bắc của Trái Đất.</label>
+                <label><input type="radio" name="q15" value="C"> C. Chỉ có thể quan sát vào mùa đông.</label>
+                <label><input type="radio" name="q15" value="D"> D. Chỉ có thể quan sát vào ban ngày.</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 34 - Mục I).</div>
+        </div>
+
+        <!-- Câu 16 -->
+        <div class="question" id="q16">
+            <p>16. Năm 1973, tàu vũ trụ Pioneer 10 đã mang theo một tấm mạ vàng khắc hình ảnh gì để gửi gắm thông điệp tới các nền văn minh ngoài Trái Đất?</p>
+            <div class="options">
+                <label><input type="radio" name="q16" value="A"> A. Bản đồ Trái Đất và hệ Mặt Trời.</label>
+                <label><input type="radio" name="q16" value="B"> B. Hình ảnh một người đàn ông, một người phụ nữ và các ký hiệu khoa học.</label>
+                <label><input type="radio" name="q16" value="C"> C. Hình ảnh các chòm sao Gấu Lớn, Gấu Bé.</label>
+                <label><input type="radio" name="q16" value="D"> D. Công thức tính vận tốc ánh sáng.</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 39 - Hộp "Em có biết").</div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="submitQuiz()">Nộp bài & Xem kết quả</button>
+        
+        <div id="result"></div>
+    </form>
+</div>
+
+<script>
+    // Đáp án đúng
+    const answers = {
+        q1: "B", q2: "C", q3: "B", q4: "C", q5: "B", q6: "A", q7: "C", q8: "B",
+        q9: "B", q10: "B", q11: "B", q12: "C", q13: "C", q14: "B", q15: "B", q16: "B"
+    };
+
+    function submitQuiz() {
+        let score = 0;
+        let totalQuestions = Object.keys(answers).length;
+        const form = document.getElementById('quiz-form');
+
+        // Reset trạng thái cũ
+        for (let i = 1; i <= totalQuestions; i++) {
+            let qDiv = document.getElementById('q' + i);
+            qDiv.classList.remove('correct', 'incorrect');
+            qDiv.querySelector('.explanation').style.display = 'block';
+        }
+
+        // Kiểm tra từng câu
+        for (let q in answers) {
+            let selected = form.querySelector(`input[name="${q}"]:checked`);
+            let qDiv = document.getElementById(q);
+
+            if (selected) {
+                if (selected.value === answers[q]) {
+                    score++;
+                    qDiv.classList.add('correct');
+                } else {
+                    qDiv.classList.add('incorrect');
+                }
+            } else {
+                qDiv.classList.add('incorrect');
+            }
+        }
+
+        // Hiển thị kết quả
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `Bạn đã trả lời đúng ${score}/${totalQuestions} câu.`;
+        
+        if (score === totalQuestions) {
+            resultDiv.innerHTML += " Xuất sắc! Bạn đã nắm rất vững kiến thức.";
+        } else if (score >= totalQuestions * 0.7) {
+            resultDiv.innerHTML += " Khá tốt! Hãy xem lại các câu sai nhé.";
+        } else {
+            resultDiv.innerHTML += " Cần cố gắng thêm! Hãy đọc lại sách giáo khoa.";
+        }
+        
+        // Cuộn lên phần kết quả
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
