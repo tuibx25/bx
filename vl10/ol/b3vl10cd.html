@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Vật lí 10 - Bài 3 (Phần I & II)</title>
+    <style>
+        /* Bảng màu giới hạn */
+        :root {
+            --black: #000000;
+            --white: #FFFFFF;
+            --brown-light: #8B5A2B;
+            --brown-dark: #8B4513;
+            --gray-bg: #F5F5F5;
+            --beige: #F5F5DC;
+            --wheat: #F5DEB3;
+            --gray-border: #D3D3D3;
+            --blue-light: #0066CC;
+            --blue-dark: #004488;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--gray-bg);
+            color: var(--black);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--gray-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: var(--blue-dark);
+            text-align: center;
+            border-bottom: 3px solid var(--blue-light);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center; 
+            margin-bottom: 30px;
+            color: var(--brown-dark);
+            font-weight: bold;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--beige);
+            border: 1px solid var(--gray-border);
+            border-left: 5px solid var(--brown-light);
+            transition: all 0.3s ease;
+        }
+
+        .question p {
+            font-weight: bold;
+            margin-top: 0;
+            color: var(--black);
+        }
+
+        /* Trạng thái câu đúng */
+        .question.correct {
+            border-left-color: var(--blue-light);
+            background-color: var(--white);
+            border-color: var(--blue-light);
+        }
+
+        /* Trạng thái câu sai */
+        .question.incorrect {
+            border-left-color: var(--brown-dark);
+            background-color: var(--wheat);
+            border-color: var(--brown-dark);
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            background-color: var(--white);
+            border: 1px solid transparent;
+        }
+
+        .options label:hover {
+            background-color: var(--gray-bg);
+            border: 1px solid var(--gray-border);
+        }
+
+        .options input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: var(--blue-dark);
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--blue-light);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--blue-light);
+            color: var(--white);
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--blue-dark);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--white);
+            background-color: var(--blue-dark);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 12px;
+            padding-top: 10px;
+            font-size: 0.95em;
+            color: var(--brown-dark);
+            border-top: 1px dashed var(--gray-border);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trắc nghiệm Bài 3: Ứng dụng của Vật lí</h1>
+    <p class="subtitle">Phần I: Quân sự & Phần II: Công nghiệp hạt nhân</p>
+
+    <form id="quiz-form">
+        <!-- Câu 1 -->
+        <div class="question" id="q1">
+            <p>1. Từ thời xưa, con người đã chế tạo máy bắn đá (Trebuchet) dựa trên nguyên lí vật lí nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q1" value="A"> A. Nguyên lí Pascal</label>
+                <label><input type="radio" name="q1" value="B"> B. Định luật bảo toàn động lượng</label>
+                <label><input type="radio" name="q1" value="C"> C. Cơ học về lực đòn bẩy</label>
+                <label><input type="radio" name="q1" value="D"> D. Định luật Archimedes</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 22 - Mục I).</div>
+        </div>
+
+        <!-- Câu 2 -->
+        <div class="question" id="q2">
+            <p>2. Galilei đã nghiên cứu quỹ đạo của vật bị ném và ứng dụng trong xác định đường đi của mũi tên hay viên đạn. Điều này thể hiện ứng dụng của Vật lí trong lĩnh vực nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q2" value="A"> A. Quân sự</label>
+                <label><input type="radio" name="q2" value="B"> B. Nông nghiệp</label>
+                <label><input type="radio" name="q2" value="C"> C. Thông tin truyền thông</label>
+                <label><input type="radio" name="q2" value="D"> D. Y học</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 22 - Mục I).</div>
+        </div>
+
+        <!-- Câu 3 -->
+        <div class="question" id="q3">
+            <p>3. Định luật vật lí nào được ứng dụng để thiết kế các loại súng có độ giật thấp (ít bị giật lại phía sau khi bắn)?</p>
+            <div class="options">
+                <label><input type="radio" name="q3" value="A"> A. Định luật bảo toàn năng lượng</label>
+                <label><input type="radio" name="q3" value="B"> B. Định luật bảo toàn động lượng</label>
+                <label><input type="radio" name="q3" value="C"> C. Định luật vạn vật hấp dẫn</label>
+                <label><input type="radio" name="q3" value="D"> D. Nguyên lí tương đối</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 22 - Mục I).</div>
+        </div>
+
+        <!-- Câu 4 -->
+        <div class="question" id="q4">
+            <p>4. Khẩu súng trường AK-47 Alpha do Israel sản xuất đã được cải tiến để giảm bao nhiêu phần trăm lực giật?</p>
+            <div class="options">
+                <label><input type="radio" name="q4" value="A"> A. 50%</label>
+                <label><input type="radio" name="q4" value="B"> B. 60%</label>
+                <label><input type="radio" name="q4" value="C"> C. 70%</label>
+                <label><input type="radio" name="q4" value="D"> D. 80%</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 22 - Hộp "Em có biết").</div>
+        </div>
+
+        <!-- Câu 5 -->
+        <div class="question" id="q5">
+            <p>5. Máy bay tiêm kích Su-57 của Nga (chế tạo năm 2009) được thiết kế dựa trên ứng dụng của các nguyên lí vật lí nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q5" value="A"> A. Định luật bảo toàn động lượng và cơ học chất lưu</label>
+                <label><input type="radio" name="q5" value="B"> B. Khoa học vật liệu, điện tử, cơ học chất lưu</label>
+                <label><input type="radio" name="q5" value="C"> C. Nhiệt động lực học và quang học</label>
+                <label><input type="radio" name="q5" value="D"> D. Hạt nhân nguyên tử và vật lí lượng tử</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 23 - Mục I).</div>
+        </div>
+
+        <!-- Câu 6 -->
+        <div class="question" id="q6">
+            <p>6. James Clerk Maxwell đã phát hiện ra sự tồn tại của yếu tố nào, từ đó ứng dụng lớn trong quân sự (radar, radio, laser)?</p>
+            <div class="options">
+                <label><input type="radio" name="q6" value="A"> A. Sóng cơ học</label>
+                <label><input type="radio" name="q6" value="B"> B. Sóng điện từ</label>
+                <label><input type="radio" name="q6" value="C"> C. Tia phóng xạ</label>
+                <label><input type="radio" name="q6" value="D"> D. Dòng điện xoay chiều</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 23 - Mục I).</div>
+        </div>
+
+        <!-- Câu 7 -->
+        <div class="question" id="q7">
+            <p>7. Hệ thống radar (như tổ hợp Sopka của Nga) có nhiệm vụ gì trong quân sự?</p>
+            <div class="options">
+                <label><input type="radio" name="q7" value="A"> A. Chế tạo vũ khí hạt nhân</label>
+                <label><input type="radio" name="q7" value="B"> B. Dò tìm mục tiêu, dẫn đường cho tên lửa</label>
+                <label><input type="radio" name="q7" value="C"> C. Cải thiện chất lượng nước</label>
+                <label><input type="radio" name="q7" value="D"> D. Chẩn đoán hình ảnh y học</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 23 - Mục I).</div>
+        </div>
+
+        <!-- Câu 8 -->
+        <div class="question" id="q8">
+            <p>8. Các tàu chiến, tàu ngầm (như tàu Kilo 186 Đà Nẵng) được thiết kế dựa trên nguyên lí hoạt động của vật lí nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q8" value="A"> A. Định luật Archimedes và nguyên lí Pascal</label>
+                <label><input type="radio" name="q8" value="B"> B. Định luật bảo toàn động lượng</label>
+                <label><input type="radio" name="q8" value="C"> C. Định luật Jun-Lenxo</label>
+                <label><input type="radio" name="q8" value="D"> D. Hiệu ứng quang điện</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 23 - Mục I).</div>
+        </div>
+
+        <!-- Câu 9 -->
+        <div class="question" id="q9">
+            <p>9. Sự kiện phát hiện phân hạch hạt nhân (cơ sở cho công nghiệp hạt nhân) diễn ra vào năm nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q9" value="A"> A. 1934</label>
+                <label><input type="radio" name="q9" value="B"> B. 1945</label>
+                <label><input type="radio" name="q9" value="C"> C. 1954</label>
+                <label><input type="radio" name="q9" value="D"> D. 1967</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 24 - Mục II).</div>
+        </div>
+
+        <!-- Câu 10 -->
+        <div class="question" id="q10">
+            <p>10. Nhà máy điện hạt nhân đầu tiên trên thế giới (Obninsk) được xây dựng năm 1954 tại quốc gia nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q10" value="A"> A. Mỹ</label>
+                <label><input type="radio" name="q10" value="B"> B. Nhật Bản</label>
+                <label><input type="radio" name="q10" value="C"> C. Liên Xô (Nga)</label>
+                <label><input type="radio" name="q10" value="D"> D. Pháp</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 24 - Mục II).</div>
+        </div>
+
+        <!-- Câu 11 -->
+        <div class="question" id="q11">
+            <p>11. Năng lượng hạt nhân được giải phóng thông qua những quá trình nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q11" value="A"> A. Đốt cháy nhiên liệu hóa thạch</label>
+                <label><input type="radio" name="q11" value="B"> B. Phân hạch hạt nhân nặng hoặc nhiệt hạch hạt nhân nhẹ</label>
+                <label><input type="radio" name="q11" value="C"> C. Phản ứng hóa học giữa các kim loại</label>
+                <label><input type="radio" name="q11" value="D"> D. Sự phóng điện trong không khí</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 24 - Mục II).</div>
+        </div>
+
+        <!-- Câu 12 -->
+        <div class="question" id="q12">
+            <p>12. Trong y học, kĩ thuật Gamma Camera sử dụng công nghệ hạt nhân nhằm mục đích gì?</p>
+            <div class="options">
+                <label><input type="radio" name="q12" value="A"> A. Khử trùng dụng cụ y tế</label>
+                <label><input type="radio" name="q12" value="B"> B. Tiêu diệt tế bào ung thư</label>
+                <label><input type="radio" name="q12" value="C"> C. Chẩn đoán hình ảnh, phát hiện sớm các khối u</label>
+                <label><input type="radio" name="q12" value="D"> D. Tạo giống vi sinh vật mới</label>
+            </div>
+            <div class="explanation">Đáp án: C (Trang 24 - Hộp "Em có biết").</div>
+        </div>
+
+        <!-- Câu 13 -->
+        <div class="question" id="q13">
+            <p>13. Trong công nghiệp, người ta sử dụng các nguồn phóng xạ và thiết bị hạt nhân để làm gì?</p>
+            <div class="options">
+                <label><input type="radio" name="q13" value="A"> A. Chế tạo vật liệu siêu dẫn</label>
+                <label><input type="radio" name="q13" value="B"> B. Kiểm tra chất lượng sản phẩm đúc, hàn, đo bề dày vật chất</label>
+                <label><input type="radio" name="q13" value="C"> C. Sản xuất chip điện tử</label>
+                <label><input type="radio" name="q13" value="D"> D. Dự báo thời tiết</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 24 - Mục II).</div>
+        </div>
+
+        <!-- Câu 14 -->
+        <div class="question" id="q14">
+            <p>14. Ứng dụng nào sau đây là của công nghệ hạt nhân trong nông nghiệp?</p>
+            <div class="options">
+                <label><input type="radio" name="q14" value="A"> A. Cải tạo giống cây trồng, khử trùng, bảo quản thực phẩm</label>
+                <label><input type="radio" name="q14" value="B"> B. Chế tạo phân bón hóa học</label>
+                <label><input type="radio" name="q14" value="C"> C. Tạo ra máy cày tự động</label>
+                <label><input type="radio" name="q14" value="D"> D. Dẫn đường cho tàu đánh cá</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 24 - Mục II).</div>
+        </div>
+
+        <!-- Câu 15 -->
+        <div class="question" id="q15">
+            <p>15. Nghiên cứu quá trình tự nhiên, ô nhiễm môi trường không khí, đất, nước và biển thường sử dụng phương pháp nào từ công nghệ hạt nhân?</p>
+            <div class="options">
+                <label><input type="radio" name="q15" value="A"> A. Sử dụng phóng xạ</label>
+                <label><input type="radio" name="q15" value="B"> B. Sử dụng lò phản ứng hạt nhân</label>
+                <label><input type="radio" name="q15" value="C"> C. Sử dụng máy gia tốc hạt</label>
+                <label><input type="radio" name="q15" value="D"> D. Sử dụng nhiệt hạch</label>
+            </div>
+            <div class="explanation">Đáp án: A (Trang 25 - Mục II).</div>
+        </div>
+
+        <!-- Câu 16 -->
+        <div class="question" id="q16">
+            <p>16. Trong khảo cổ học, công nghệ hạt nhân được sử dụng để xác định độ tuổi của cổ vật có chứa chất hữu cơ bằng cách xác định đặc tính của đồng vị nào?</p>
+            <div class="options">
+                <label><input type="radio" name="q16" value="A"> A. Uranium-235</label>
+                <label><input type="radio" name="q16" value="B"> B. Carbon phóng xạ (C-14)</label>
+                <label><input type="radio" name="q16" value="C"> C. Plutonium-239</label>
+                <label><input type="radio" name="q16" value="D"> D. Hydrogen-3</label>
+            </div>
+            <div class="explanation">Đáp án: B (Trang 25 - Mục II).</div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="submitQuiz()">Nộp bài & Xem kết quả</button>
+        
+        <div id="result"></div>
+    </form>
+</div>
+
+<script>
+    // Đáp án đúng
+    const answers = {
+        q1: "C", q2: "A", q3: "B", q4: "C",
+        q5: "B", q6: "B", q7: "B", q8: "A",
+        q9: "A", q10: "C", q11: "B", q12: "C",
+        q13: "B", q14: "A", q15: "A", q16: "B"
+    };
+
+    function submitQuiz() {
+        let score = 0;
+        let totalQuestions = Object.keys(answers).length;
+        const form = document.getElementById('quiz-form');
+
+        // Reset trạng thái cũ
+        for (let i = 1; i <= totalQuestions; i++) {
+            let qDiv = document.getElementById('q' + i);
+            qDiv.classList.remove('correct', 'incorrect');
+            qDiv.querySelector('.explanation').style.display = 'block';
+        }
+
+        // Kiểm tra từng câu
+        for (let q in answers) {
+            let selected = form.querySelector(`input[name="${q}"]:checked`);
+            let qDiv = document.getElementById(q);
+
+            if (selected) {
+                if (selected.value === answers[q]) {
+                    score++;
+                    qDiv.classList.add('correct');
+                } else {
+                    qDiv.classList.add('incorrect');
+                }
+            } else {
+                qDiv.classList.add('incorrect');
+            }
+        }
+
+        // Hiển thị kết quả
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `Bạn đã trả lời đúng ${score}/${totalQuestions} câu.`;
+        
+        if (score === totalQuestions) {
+            resultDiv.innerHTML += " Xuất sắc! Bạn đã nắm rất vững kiến thức.";
+        } else if (score >= totalQuestions * 0.7) {
+            resultDiv.innerHTML += " Khá tốt! Hãy xem lại các câu sai nhé.";
+        } else {
+            resultDiv.innerHTML += " Cần cố gắng thêm! Hãy đọc lại sách giáo khoa.";
+        }
+        
+        // Cuộn lên phần kết quả
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
