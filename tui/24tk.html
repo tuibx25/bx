@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>24 Tiết Khí</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#F5F5F5;color:#000;font-family:"Noto Serif","Times New Roman",Tahoma,serif;line-height:1.55}
+header{background:#8B4513;color:#FFFFFF;text-align:center;padding:36px 16px 28px}
+header h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.5px}
+header p{margin:0 auto;max-width:640px;color:#F5DEB3}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+.intro{background:#FFFFFF;border:1px solid #D3D3D3;border-left:5px solid #8B5A2B;border-radius:8px;padding:14px 18px;margin-bottom:18px}
+.intro b{color:#8B4513}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filters button{font:inherit;font-size:.95rem;cursor:pointer;background:#FFFFFF;color:#004488;border:1px solid #0066CC;border-radius:20px;padding:6px 16px}
+.filters button:hover{background:#F5F5DC}
+.filters button.on{background:#0066CC;color:#FFFFFF}
+section{margin-bottom:30px}
+section h2{margin:0 0 4px;color:#8B5A2B;border-bottom:2px solid #8B5A2B;padding-bottom:6px;font-size:1.5rem}
+section .sub{margin:0 0 14px;color:#004488;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{position:relative;background:#FFFFFF;border:1px solid #D3D3D3;border-radius:10px;padding:14px 16px}
+.card .no{font-size:.8rem;color:#8B5A2B}
+.card h3{margin:2px 0 2px;font-size:1.25rem}
+.card .han{color:#004488;font-size:.95rem}
+.card .date{display:inline-block;margin:8px 0;background:#F5F5DC;border:1px solid #D3D3D3;border-radius:6px;padding:2px 10px;font-size:.88rem}
+.card p{margin:0;font-size:.95rem}
+.card.key{background:#F5DEB3;border:2px solid #8B4513;box-shadow:0 2px 8px rgba(139,69,19,.25)}
+.card.key h3{color:#8B4513;font-size:1.4rem}
+.card.key .date{background:#FFFFFF;border-color:#8B4513}
+.badge{position:absolute;top:10px;right:10px;background:#8B4513;color:#FFFFFF;font-size:.72rem;padding:2px 9px;border-radius:12px}
+.card.key.big{border-color:#004488;border-width:3px}
+.card.key.big .badge{background:#004488}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.9rem;margin-bottom:18px}
+.legend i{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;border-radius:3px;border:2px solid #8B4513;background:#F5DEB3}
+.legend i.b{border-color:#004488}
+footer{text-align:center;color:#8B5A2B;font-size:.85rem;padding:0 16px 28px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>24 Tiết Khí</h1>
+<p>Lịch nông nghiệp cổ truyền chia một năm theo vị trí của Mặt Trời trên hoàng đạo, mỗi tiết khí cách nhau khoảng 15 ngày.</p>
+</header>
+<main>
+<div class="intro">
+<b>Tám tiết khí quan trọng</b> là các mốc chuyển mùa: <b>Tứ lập</b> (Lập xuân, Lập hạ, Lập thu, Lập đông) mở đầu bốn mùa; <b>Nhị phân</b> (Xuân phân, Thu phân) và <b>Nhị chí</b> (Hạ chí, Đông chí) đánh dấu các mốc thiên văn.
+</div>
+<div class="legend">
+<span><i class="b"></i>Phân – Chí (mốc thiên văn)</span>
+<span><i></i>Lập (mở đầu mùa)</span>
+</div>
+<div class="filters" id="filters">
+<button class="on" data-f="all">Tất cả</button>
+<button data-f="key">Tiết khí quan trọng</button>
+<button data-f="Xuân">Xuân</button>
+<button data-f="Hạ">Hạ</button>
+<button data-f="Thu">Thu</button>
+<button data-f="Đông">Đông</button>
+</div>
+<div id="out"></div>
+</main>
+<footer>Ngày dương lịch chỉ mang tính xấp xỉ, có thể lệch ±1 ngày tùy năm.</footer>
+<script>
+var S=[
+{n:"Xuân",s:"Mùa xuân",d:[
+["Lập xuân","立春","4/2","Bắt đầu mùa xuân, khí trời ấm dần, vạn vật hồi sinh.",1,0],
+["Vũ thủy","雨水","19/2","Mưa ẩm xuất hiện, băng tuyết tan, cây cối đâm chồi.",0,0],
+["Kinh trập","驚蟄","5/3","Sấm động đánh thức côn trùng đang ngủ đông.",0,0],
+["Xuân phân","春分","20/3","Giữa xuân, ngày và đêm dài bằng nhau.",1,1],
+["Thanh minh","清明","5/4","Trời trong sáng, tiết đi tảo mộ, trồng cây.",0,0],
+["Cốc vũ","穀雨","20/4","Mưa rào nuôi dưỡng các loại ngũ cốc.",0,0]]},
+{n:"Hạ",s:"Mùa hạ",d:[
+["Lập hạ","立夏","5/5","Bắt đầu mùa hạ, nắng nóng tăng dần, cây cối tươi tốt.",1,0],
+["Tiểu mãn","小滿","21/5","Hạt lúa bắt đầu chắc nhưng chưa đầy.",0,0],
+["Mang chủng","芒種","6/6","Lúa có râu, thời điểm gieo cấy và thu hoạch vụ sớm.",0,0],
+["Hạ chí","夏至","21/6","Ngày dài nhất, đêm ngắn nhất ở Bắc bán cầu.",1,1],
+["Tiểu thử","小暑","7/7","Nắng nóng bắt đầu gay gắt.",0,0],
+["Đại thử","大暑","23/7","Giai đoạn nóng nhất trong năm.",0,0]]},
+{n:"Thu",s:"Mùa thu",d:[
+["Lập thu","立秋","7/8","Bắt đầu mùa thu, nắng dịu dần, gió se mát.",1,0],
+["Xử thử","處暑","23/8","Cái nóng lui dần, tiết trời chuyển sang mát.",0,0],
+["Bạch lộ","白露","8/9","Sương trắng đọng trên cây cỏ lúc sáng sớm.",0,0],
+["Thu phân","秋分","23/9","Giữa thu, ngày và đêm dài bằng nhau.",1,1],
+["Hàn lộ","寒露","8/10","Móc sương lạnh, không khí khô hanh hơn.",0,0],
+["Sương giáng","霜降","23/10","Sương muối bắt đầu xuất hiện ở vùng lạnh.",0,0]]},
+{n:"Đông",s:"Mùa đông",d:[
+["Lập đông","立冬","7/11","Bắt đầu mùa đông, trời lạnh dần, vạn vật thu mình.",1,0],
+["Tiểu tuyết","小雪","22/11","Tuyết nhỏ bắt đầu rơi ở vùng lạnh.",0,0],
+["Đại tuyết","大雪","7/12","Tuyết rơi nhiều, giá rét tăng.",0,0],
+["Đông chí","冬至","22/12","Ngày ngắn nhất, đêm dài nhất ở Bắc bán cầu.",1,1],
+["Tiểu hàn","小寒","6/1","Lạnh vừa, chưa đến đỉnh điểm.",0,0],
+["Đại hàn","大寒","20/1","Giai đoạn rét đậm nhất, cuối năm âm lịch.",0,0]]}
+];
+var out=document.getElementById('out'),c=0,h='';
+S.forEach(function(m){
+h+='<section data-s="'+m.n+'"><h2>'+m.s+'</h2><p class="sub">6 tiết khí</p><div class="grid">';
+m.d.forEach(function(t){
+c++;
+h+='<div class="card'+(t[4]?' key':'')+(t[5]?' big':'')+'" data-k="'+t[4]+'"><span class="no">Tiết thứ '+c+'</span>'+
+(t[4]?'<span class="badge">'+(t[5]?'Phân – Chí':'Tứ lập')+'</span>':'')+
+'<h3>'+t[0]+'</h3><div class="han">'+t[1]+'</div><span class="date">Khoảng '+t[2]+'</span><p>'+t[3]+'</p></div>';
+});
+h+='</div></section>';
+});
+out.innerHTML=h;
+document.getElementById('filters').addEventListener('click',function(e){
+var b=e.target.closest('button');if(!b)return;
+var f=b.getAttribute('data-f');
+document.querySelectorAll('.filters button').forEach(function(x){x.classList.toggle('on',x===b)});
+document.querySelectorAll('section').forEach(function(sec){
+var show=0;
+sec.querySelectorAll('.card').forEach(function(cd){
+var ok=f==='all'||(f==='key'&&cd.dataset.k==='1')||sec.dataset.s===f;
+cd.classList.toggle('hidden',!ok);if(ok)show++;
+});
+sec.classList.toggle('hidden',!show);
+});
+});
+</script>
+</body>
+</html>
