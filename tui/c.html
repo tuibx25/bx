@@ -21,7 +21,8 @@
             padding: 1.5rem;
         }
         .palette-card {
-            max-width: 1000px;
+            max-width: 1050px;
+            min-width: 0;
             width: 100%;
             background: rgba(255,255,255,0.7);
             backdrop-filter: blur(8px);
@@ -70,7 +71,9 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            grid-template-columns: repeat(5, minmax(170px, 1fr));  /* 5 cột x 2 hàng */
+            overflow-x: auto;       /* màn hình hẹp thì cuộn ngang */
+            padding: 8px 4px 24px;  /* chừa chỗ cho hiệu ứng nổi và bóng */
             gap: 1.2rem;
         }
         /* card màu */
@@ -110,7 +113,7 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 0.5rem;
+            padding: 0.25rem;
             color: #1e293b;
             font-weight: 600;
             text-shadow: 0 1px 3px rgba(255,255,255,0.8);
@@ -129,6 +132,13 @@
             font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
             /* Không có background, không có border, không có padding riêng */
             display: inline-block;
+        }
+        /* Mã RGB - nhỏ hơn một chút, không xuống dòng */
+        .color-rgb {
+            font-size: 0.75rem;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            white-space: nowrap;
+            margin-top: 0.2rem;
         }
         /* Ẩn khu vực feedback cũ */
         .copy-feedback {
@@ -193,7 +203,8 @@
                 { name: "Vàng nhạt", hex: "#F5DEB3" },
                 { name: "Xám nhạt", hex: "#D3D3D3" },
                 { name: "Xanh dương", hex: "#0066CC" },
-                { name: "Xanh đậm", hex: "#004488" }
+                { name: "Xanh đậm", hex: "#004488" },
+                { name: "Đỏ", hex: "#E32B2B" }
             ];
 
             const grid = document.getElementById('colorGrid');
@@ -268,6 +279,12 @@
 
                 preview.appendChild(nameSpan);
                 preview.appendChild(hexSpan);
+
+                // Mã RGB (tính từ mã hex)
+                const rgbSpan = document.createElement('div');
+                rgbSpan.className = 'color-rgb';
+                rgbSpan.textContent = `rgb(${r}, ${g}, ${b})`;
+                preview.appendChild(rgbSpan);
 
                 // Giữ lại div feedback ẩn
                 const feedbackDiv = document.createElement('div');
