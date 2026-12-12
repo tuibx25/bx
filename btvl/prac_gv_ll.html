@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản Lý Ngân Hàng Câu Hỏi Luyện Tập</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="/bx/firebase-init.js"></script>
+<style>
+:root { --ink: #000000; --bg: #F5F5F5; --white: #FFFFFF; --border: #D3D3D3; --primary: #004488; --primary-light: #0066CC; --brown: #8B5A2B; --brown-d: #8B4513; --beige: #F5F5DC; --wheat: #F5DEB3; --success: #2E7D32; --danger: #c0392b; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--ink); }
+.container { max-width: 1200px; margin: 0 auto; background: var(--white); padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+h2 { color: var(--primary); text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 0; }
+.tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab-btn { padding: 12px 24px; cursor: pointer; border: none; background: none; font-size: 15px; font-weight: bold; color: var(--ink); transition: 0.2s; }
+.tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); background: var(--bg); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.card { background: #FFF; border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+.card h3 { margin-top: 0; color: var(--brown-d); border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 15px;}
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.stat-box { background: var(--beige); padding: 15px; border-radius: 8px; text-align: center; border: 1px solid var(--wheat); }
+.stat-box .num { font-size: 2em; font-weight: bold; color: var(--primary); }
+.stat-box .label { font-size: 14px; color: var(--brown-d); font-weight: 600; margin-top: 5px; }
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.bar-label { width: 100px; font-weight: bold; text-align: right; color: #555; }
+.bar-wrap { flex: 1; background: #eee; border-radius: 4px; height: 20px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--primary); color: white; font-size: 12px; text-align: right; padding-right: 5px; line-height: 20px; font-weight: bold; }
+.search-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.search-bar select, .search-bar input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 5px; font-size: 14px; }
+.search-bar select { min-width: 130px; }
+.search-bar input { flex: 1; min-width: 200px; }
+.btn { background: var(--primary); color: var(--white); border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+.btn:hover:not(:disabled) { background: var(--primary-light); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-warning { background: var(--wheat); color: var(--brown-d); border: 1px solid var(--brown);}
+.btn-warning:hover:not(:disabled) { background: var(--beige); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.table-wrap { overflow-x: auto; margin-top: 15px; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 800px; background: var(--white); }
+th, td { border: 1px solid var(--border); padding: 10px; text-align: left; font-size: 14px; color: var(--ink); }
+th { background: var(--beige); color: var(--primary); font-weight: bold; position: sticky; top: 0; text-align: center; white-space: nowrap;}
+.q-text-cell { max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+.bg-part { background: #E3F2FD; color: #0D47A1; }
+.bg-easy { background: #E8F5E9; color: #1B5E20; }
+.bg-medium { background: #FFF3E0; color: #E65100; }
+.bg-hard { background: #FFEBEE; color: #B71C1C; }
+.bg-veryhard { background: #4A148C; color: white; }
+.bg-wild { background: #F5F5F5; color: #333; border: 1px solid #ccc;}
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; overflow-y: auto; padding: 20px;}
+.modal-content { background: var(--white); max-width: 800px; margin: 40px auto; padding: 20px; border-radius: 10px; border: 1px solid var(--border); }
+.modal-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
+.modal-close { cursor: pointer; font-size: 24px; font-weight: bold; color: var(--brown-d); }
+.error-item { padding: 15px; background: #FFF5F5; border-left: 5px solid var(--brown-d); margin-bottom: 12px; border-radius: 6px; font-size: 14px; }
+.error-item strong { color: var(--brown-d); font-size: 16px; }
+.error-list { margin-top: 8px; margin-left: 20px; color: #333; line-height: 1.6; }
+.error-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.id-chip { font-family: monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; word-break: break-all; }
+.warn-box { background: #FFF5F5; border-left: 5px solid var(--brown-d); padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 14px; }
+.q-img { max-width: 100%; max-height: 300px; border-radius: 5px; }
+.opt-img { display: block; max-width: 100%; max-height: 160px; margin-top: 6px; border-radius: 4px; }
+.hidden { display: none !important; }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 5px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pagination { display: flex; justify-content: center; gap: 5px; margin-top: 15px; }
+.pagination button { padding: 5px 10px; border: 1px solid var(--border); background: var(--white); cursor: pointer; border-radius: 4px; }
+.pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+.toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--success); }
+input:checked + .slider:before { transform: translateX(20px); }
+</style>
+</head>
+<body>
+<div id="loadingScreen" style="text-align: center; margin-top: 50px;">
+<h2 style="color: var(--brown-d); border:none;">🔄 Đang xác thực quyền Giáo viên...</h2>
+</div>
+<div class="container hidden" id="mainContent">
+<h2>📚 QUẢN LÝ NGÂN HÀNG CÂU HỎI LUYỆN TẬP</h2>
+<div class="tabs">
+<button class="tab-btn active" onclick="switchTab('tab-stats', this)">📊 Thống kê</button>
+<button class="tab-btn" onclick="switchTab('tab-bank', this)">📚 Ngân hàng câu hỏi</button>
+<button class="tab-btn" onclick="switchTab('tab-config', this)">⚙️ Cấu hình Bài học</button>
+<button class="tab-btn" onclick="switchTab('tab-errors', this)">🕵️ Quét lỗi</button>
+</div>
+<div id="tab-stats" class="tab-content active">
+<div class="stats-grid" id="topStats">
+<div class="stat-box"><div class="num" id="totalQ">0</div><div class="label">Tổng số câu hỏi</div></div>
+<div class="stat-box"><div class="num" id="totalLessons">0</div><div class="label">Số lượng Bài học</div></div>
+<div class="stat-box"><div class="num" id="hiddenLessons">0</div><div class="label">Số bài đang ẩn</div></div>
+<div class="stat-box"><div class="num" id="noLessonQ">0</div><div class="label">Câu chưa gắn bài</div></div>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+<div class="card">
+<h3>Phân bổ theo Phần thi</h3>
+<div class="bar-chart" id="statsPart"></div>
+</div>
+<div class="card">
+<h3>Phân bổ theo Mức độ</h3>
+<div class="bar-chart" id="statsLevel"></div>
+</div>
+</div>
+</div>
+<div id="tab-bank" class="tab-content">
+<div class="search-bar">
+<select id="filterPart" onchange="applyFilters()">
+<option value="all">Tất cả Phần</option>
+<option value="1">Phần I (Trắc nghiệm)</option>
+<option value="2">Phần II (Đúng/Sai)</option>
+<option value="3">Phần III (Trả lời ngắn)</option>
+</select>
+<select id="filterLesson" onchange="applyFilters()">
+<option value="all">Tất cả Bài</option>
+</select>
+<select id="filterLevel" onchange="applyFilters()">
+<option value="all">Tất cả Mức độ</option>
+<option value="easy">Dễ</option>
+<option value="medium">Vừa</option>
+<option value="hard">Khó</option>
+<option value="very_hard">Rất khó</option>
+<option value="wild">Tự do</option>
+</select>
+<select id="sortOrder" onchange="applyFilters()">
+<option value="original" selected>Thứ tự gốc (Database)</option>
+<option value="default">Sắp xếp: Bài & Phần</option>
+<option value="level_asc">Mức độ: Dễ → Khó</option>
+<option value="level_desc">Mức độ: Khó → Dễ</option>
+</select>
+<input type="text" id="searchQ" placeholder="🔍 Tìm nội dung câu hỏi..." oninput="applyFilters()">
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Bài</th>
+<th>Phần</th>
+<th>Mức độ</th>
+<th>Nội dung câu hỏi</th>
+<th>Hành động</th>
+</tr>
+</thead>
+<tbody id="questionTableBody"></tbody>
+</table>
+</div>
+<div class="pagination" id="paginationControls"></div>
+</div>
+<div id="tab-config" class="tab-content">
+<div class="card">
+<h3>Cấu hình Ẩn / Hiện Bài Học</h3>
+<p style="color: #555; font-size: 14px; margin-bottom: 15px;">Khi tắt công tắc (màu xám), bài học và toàn bộ câu hỏi thuộc bài đó sẽ <strong>bị ẩn khỏi màn hình chọn bài của Học sinh</strong> (áp dụng cho cả bản Luyện tập có đăng nhập và ẩn danh). Học sinh đang mở trang sẽ thấy thay đổi sau khi tải lại trang.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Bài học</th>
+<th>Số lượng câu hỏi</th>
+<th>Trạng thái</th>
+<th>Hành động (Bật/Tắt)</th>
+</tr>
+</thead>
+<tbody id="configTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="tab-errors" class="tab-content">
+<div class="card">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+<h3 style="margin: 0; border: none; padding: 0;">Công cụ rà soát lỗi</h3>
+<button class="btn btn-warning" id="btnScan" onclick="scanErrors()">🚀 Bắt đầu quét</button>
+</div>
+<div id="scanResult">
+<p style="color: #666; font-style: italic;">Bấm nút phía trên để quét toàn bộ dữ liệu tìm lỗi cấu trúc (thiếu đáp án, trùng đáp án, sai định dạng...).</p>
+</div>
+</div>
+</div>
+</div>
+<div id="qDetailModal" class="modal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 style="margin: 0; color: var(--primary);">Chi tiết câu hỏi</h3>
+<span class="modal-close" onclick="closeDetailModal()">×</span>
+</div>
+<div id="qDetailBody"></div>
+</div>
+</div>
+<script>
+let allQuestions = [];
+let lessonConfigs = {};
+let currentPage = 1;
+const itemsPerPage = 50;
+const LEVELS = {
+easy: { label: 'Dễ', cls: 'bg-easy', value: 1 },
+medium: { label: 'Vừa', cls: 'bg-medium', value: 2 },
+hard: { label: 'Khó', cls: 'bg-hard', value: 3 },
+very_hard: { label: 'Rất khó', cls: 'bg-veryhard', value: 4 },
+wild: { label: 'Tự do', cls: 'bg-wild', value: 5 }
+};
+const LEVEL_TOKENS = {
+easy: ['easy', 'e', 'de', 'dễ', '1'],
+medium: ['medium', 'm', 'vua', 'vừa', 'tb', '2'],
+hard: ['hard', 'h', 'kho', 'khó', '3'],
+very_hard: ['very_hard', 'veryhard', 'vh', 'rat_kho', 'rat kho', 'rất khó', 'rấtkhó', '4'],
+wild: ['wild', 'tu do', 'tự do', 'free', '0', '5']
+};
+const TRUE_VALUES = [true, 'T', 'Đ', 'true', 1];
+const FALSE_VALUES = [false, 'F', 'S', 'false', 0];
+function escapeHTML(str) {
+if (str === null || str === undefined) return '';
+return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function levelToken(lvl) { return String(lvl === null || lvl === undefined ? '' : lvl).toLowerCase().trim(); }
+function normLevel(lvl) {
+const s = levelToken(lvl);
+for (const key of ['easy', 'medium', 'hard', 'very_hard']) {
+if (LEVEL_TOKENS[key].includes(s)) return key;
+}
+return 'wild';
+}
+function isKnownLevel(lvl) {
+const s = levelToken(lvl);
+if (!s) return true;
+return Object.values(LEVEL_TOKENS).some(list => list.includes(s));
+}
+function lessonKey(q) {
+return (q.lesson === undefined || q.lesson === null || q.lesson === '') ? '__none' : String(q.lesson);
+}
+function lessonLabel(key) {
+if (key === '__none') return 'Chưa gắn bài';
+return /^\d+$/.test(key) ? 'Bài ' + key : key;
+}
+function cmpLesson(a, b) {
+if (a === '__none') return 1;
+if (b === '__none') return -1;
+const na = Number(a), nb = Number(b);
+const xa = isNaN(na), xb = isNaN(nb);
+if (xa && xb) return a.localeCompare(b);
+if (xa) return 1;
+if (xb) return -1;
+return na - nb;
+}
+function realLessons() {
+const set = new Set();
+allQuestions.forEach(q => { const k = lessonKey(q); if (k !== '__none') set.add(k); });
+return Array.from(set).sort(cmpLesson);
+}
+function optText(o) {
+if (o === null || o === undefined) return '';
+if (typeof o === 'string') return o;
+return o.text === null || o.text === undefined ? '' : String(o.text);
+}
+function hasImg(o) { return !!(o && typeof o === 'object' && o.img); }
+function resolveCorrect(q) {
+const c = q.correct;
+if (typeof c === 'number' && Number.isInteger(c) && c >= 0) return c;
+if (typeof c === 'string' && c.trim().length === 1) return 'ABCD'.indexOf(c.trim().toUpperCase());
+return -1;
+}
+function answerIsNumeric(v) {
+if (typeof v === 'number') return isFinite(v);
+const s = String(v).trim().replace(/,/g, '.');
+if (s === '') return false;
+if (isFinite(Number(s))) return true;
+return /^-?\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(s);
+}
+function previewText(raw, max) {
+const s = String(raw === null || raw === undefined ? '' : raw)
+.replace(/<br\s*\/?>/gi, ' ')
+.replace(/<img[^>]*>/gi, ' [ảnh] ')
+.replace(/<[^>]*>/g, '')
+.replace(/\s+/g, ' ')
+.trim();
+if (s.length <= max) return s;
+let cut = max;
+const mathRe = /\$\$[\s\S]*?\$\$|\$[^$]*?\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g;
+let m;
+while ((m = mathRe.exec(s)) !== null) {
+const start = m.index, end = m.index + m[0].length;
+if (start >= cut) break;
+if (end > cut) { cut = start < 10 ? end : start; break; }
+}
+return s.slice(0, cut).trim() + '…';
+}
+function renderMathIn(el, tries = 0) {
+if (!el) return;
+if (window.renderMathInElement) {
+renderMathInElement(el, {
+delimiters: [
+{ left: '$$', right: '$$', display: true },
+{ left: '\\[', right: '\\]', display: true },
+{ left: '\\(', right: '\\)', display: false },
+{ left: '$', right: '$', display: false }
+],
+throwOnError: false
+});
+} else if (tries < 40) {
+setTimeout(() => renderMathIn(el, tries + 1), 150);
+}
+}
+window.addEventListener('load', () => {
+let started = false;
+let authReason = '';
+const loading = document.getElementById('loadingScreen');
+const deny = msg => {
+loading.classList.remove('hidden');
+loading.innerHTML = `<h2 style="color: var(--brown-d); border: none;">⛔ ${escapeHTML(msg)}</h2><a href="../" class="btn" style="display: inline-block; margin-top: 15px; text-decoration: none;">🏠 Trang Chủ</a>`;
+};
+window.checkAuthState((isLoggedIn, message) => {
+if (message) authReason = message;
+if (!isLoggedIn) {
+if (!started) deny(authReason || 'Bạn chưa đăng nhập! Vui lòng quay lại trang chủ.');
+return;
+}
+if (started) return;
+started = true;
+import('/bx/firebase-init.js').then(({ auth, TEACHER_EMAIL }) => {
+const email = ((auth.currentUser && auth.currentUser.email) || '').toLowerCase();
+if (email !== String(TEACHER_EMAIL).toLowerCase()) {
+deny('BẠN KHÔNG PHẢI LÀ GIÁO VIÊN!');
+return;
+}
+loading.classList.add('hidden');
+document.getElementById('mainContent').classList.remove('hidden');
+loadData();
+});
+});
+});
+window.switchTab = function(tabId, btn) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+if (btn) btn.classList.add('active');
+document.getElementById(tabId).classList.add('active');
+}
+async function loadData() {
+try {
+const { db } = await import('/bx/firebase-init.js');
+const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+const snapQ = await getDocs(collection(db, "vl10_questions"));
+allQuestions = snapQ.docs.map(d => ({ id: d.id, ...d.data() }));
+const snapC = await getDocs(collection(db, "prac_lessons_config"));
+lessonConfigs = {};
+snapC.forEach(doc => { lessonConfigs[doc.id] = doc.data(); });
+renderStats();
+populateLessonFilter();
+renderTable();
+renderConfigTable();
+} catch (error) {
+console.error(error);
+alert("Lỗi tải dữ liệu: " + error.message);
+}
+}
+function isLessonHidden(key) {
+const config = lessonConfigs[`lesson_${key}`];
+return !!(config && config.isHidden === true);
+}
+function renderStats() {
+const total = allQuestions.length;
+document.getElementById('totalQ').textContent = total;
+const lessons = realLessons();
+const partCount = { 1: 0, 2: 0, 3: 0 };
+const levelCount = { easy: 0, medium: 0, hard: 0, very_hard: 0, wild: 0 };
+let noLesson = 0;
+allQuestions.forEach(q => {
+if (lessonKey(q) === '__none') noLesson++;
+if (q.part) partCount[q.part] = (partCount[q.part] || 0) + 1;
+const lvl = normLevel(q.level);
+levelCount[lvl] = (levelCount[lvl] || 0) + 1;
+});
+document.getElementById('totalLessons').textContent = lessons.length;
+document.getElementById('noLessonQ').textContent = noLesson;
+document.getElementById('noLessonQ').style.color = noLesson > 0 ? 'var(--danger)' : 'var(--primary)';
+const hiddenCount = lessons.filter(isLessonHidden).length;
+document.getElementById('hiddenLessons').textContent = hiddenCount;
+document.getElementById('hiddenLessons').style.color = hiddenCount > 0 ? 'var(--danger)' : 'var(--primary)';
+const renderBar = (containerId, data, totalItems, labels) => {
+let html = '';
+for (const key in data) {
+const count = data[key];
+const percent = totalItems > 0 ? (count / totalItems * 100).toFixed(1) : 0;
+const label = labels[key] || key;
+html += `<div class="bar-row">
+<div class="bar-label">${escapeHTML(label)}</div>
+<div class="bar-wrap"><div class="bar-fill" style="width: ${percent}%;">${count} (${percent}%)</div></div>
+</div>`;
+}
+document.getElementById(containerId).innerHTML = html;
+};
+renderBar('statsPart', partCount, total, { 1: 'Phần I', 2: 'Phần II', 3: 'Phần III' });
+renderBar('statsLevel', levelCount, total, { easy: 'Dễ', medium: 'Vừa', hard: 'Khó', very_hard: 'Rất Khó', wild: 'Tự do' });
+}
+function populateLessonFilter() {
+const select = document.getElementById('filterLesson');
+const previous = select.value;
+let html = '<option value="all">Tất cả Bài</option>';
+realLessons().forEach(l => { html += `<option value="${escapeHTML(l)}">${escapeHTML(lessonLabel(l))}</option>`; });
+if (allQuestions.some(q => lessonKey(q) === '__none')) html += '<option value="__none">Chưa gắn bài</option>';
+select.innerHTML = html;
+if (Array.from(select.options).some(o => o.value === previous)) select.value = previous;
+}
+function renderConfigTable() {
+const countMap = {};
+allQuestions.forEach(q => { const k = lessonKey(q); if (k !== '__none') countMap[k] = (countMap[k] || 0) + 1; });
+let html = '';
+realLessons().forEach(l => {
+const hidden = isLessonHidden(l);
+html += `<tr>
+<td style="text-align: center; font-weight: bold; color: var(--brown-d);">${escapeHTML(lessonLabel(l))}</td>
+<td style="text-align: center;">${countMap[l]} câu</td>
+<td style="text-align: center;">
+${hidden ? '<span style="color: var(--danger); font-weight: bold;">Đang ẩn</span>' : '<span style="color: var(--success); font-weight: bold;">Đang hiện</span>'}
+</td>
+<td style="text-align: center;">
+<label class="toggle-switch">
+<input type="checkbox" data-lesson="${escapeHTML(l)}" ${hidden ? '' : 'checked'} onchange="toggleLessonVisibility(this.dataset.lesson, this.checked, this)">
+<span class="slider"></span>
+</label>
+</td>
+</tr>`;
+});
+document.getElementById('configTableBody').innerHTML = html;
+}
+window.toggleLessonVisibility = async function(lessonId, isVisible, input) {
+const docId = `lesson_${lessonId}`;
+const isHidden = !isVisible;
+if (input) input.disabled = true;
+try {
+const { db } = await import('/bx/firebase-init.js');
+const { doc, setDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+await setDoc(doc(db, "prac_lessons_config", docId), {
+lessonId: lessonId,
+isHidden: isHidden,
+updatedAt: serverTimestamp()
+}, { merge: true });
+lessonConfigs[docId] = { lessonId: lessonId, isHidden: isHidden };
+} catch (error) {
+console.error(error);
+alert("Lỗi cập nhật: " + error.message);
+}
+renderStats();
+renderConfigTable();
+renderTable();
+}
+window.applyFilters = function() {
+currentPage = 1;
+renderTable();
+}
+function renderTable() {
+const fPart = document.getElementById('filterPart').value;
+const fLesson = document.getElementById('filterLesson').value;
+const fLevel = document.getElementById('filterLevel').value;
+const sortBy = document.getElementById('sortOrder').value;
+const keyword = document.getElementById('searchQ').value.toLowerCase().trim();
+let filtered = allQuestions.filter(q => {
+if (fPart !== 'all' && String(q.part) !== fPart) return false;
+if (fLesson !== 'all' && lessonKey(q) !== fLesson) return false;
+if (fLevel !== 'all' && normLevel(q.level) !== fLevel) return false;
+if (keyword && !String(q.text === undefined || q.text === null ? '' : q.text).toLowerCase().includes(keyword)) return false;
+return true;
+});
+if (sortBy !== 'original') {
+filtered.sort((a, b) => {
+if (sortBy === 'level_asc' || sortBy === 'level_desc') {
+const valA = LEVELS[normLevel(a.level)].value;
+const valB = LEVELS[normLevel(b.level)].value;
+if (valA !== valB) return sortBy === 'level_asc' ? valA - valB : valB - valA;
+}
+const lessonDiff = cmpLesson(lessonKey(a), lessonKey(b));
+if (lessonDiff !== 0) return lessonDiff;
+const partA = a.part || 0;
+const partB = b.part || 0;
+if (partA !== partB) return partA - partB;
+return String(a.id).localeCompare(String(b.id));
+});
+}
+const totalPages = Math.ceil(filtered.length / itemsPerPage);
+if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+const startIdx = (currentPage - 1) * itemsPerPage;
+const pageItems = filtered.slice(startIdx, startIdx + itemsPerPage);
+const tbody = document.getElementById('questionTableBody');
+if (pageItems.length === 0) {
+tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #888;">Không tìm thấy câu hỏi nào phù hợp.</td></tr>';
+document.getElementById('paginationControls').innerHTML = '';
+return;
+}
+let html = '';
+pageItems.forEach((q, idx) => {
+const lvl = LEVELS[normLevel(q.level)];
+const key = lessonKey(q);
+const hiddenLesson = key !== '__none' && isLessonHidden(key);
+html += `<tr style="${hiddenLesson ? 'opacity: 0.6; background: #FAFAFA;' : ''}">
+<td style="text-align: center;">${startIdx + idx + 1}</td>
+<td style="text-align: center;">${escapeHTML(lessonLabel(key))} ${hiddenLesson ? '🙈' : ''}</td>
+<td style="text-align: center;"><span class="badge bg-part">Phần ${escapeHTML(q.part === undefined ? '?' : q.part)}</span></td>
+<td style="text-align: center;"><span class="badge ${lvl.cls}">${lvl.label}</span></td>
+<td class="q-text-cell" title="${escapeHTML(q.text)}">${escapeHTML(previewText(q.text, 90))}</td>
+<td style="text-align: center;">
+<button class="btn btn-sm" data-id="${escapeHTML(q.id)}" onclick="viewQuestion(this.dataset.id)">Xem</button>
+</td>
+</tr>`;
+});
+tbody.innerHTML = html;
+renderPagination(totalPages);
+renderMathIn(tbody);
+}
+function renderPagination(totalPages) {
+const wrap = document.getElementById('paginationControls');
+if (totalPages <= 1) { wrap.innerHTML = ''; return; }
+let html = '';
+if (currentPage > 1) html += `<button onclick="changePage(${currentPage - 1})">«</button>`;
+for (let i = 1; i <= totalPages; i++) {
+if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+html += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+} else if (i === currentPage - 3 || i === currentPage + 3) {
+html += `<button disabled>...</button>`;
+}
+}
+if (currentPage < totalPages) html += `<button onclick="changePage(${currentPage + 1})">»</button>`;
+wrap.innerHTML = html;
+}
+window.changePage = function(page) {
+currentPage = page;
+renderTable();
+document.getElementById('tab-bank').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeDetailModal() { document.getElementById('qDetailModal').style.display = 'none'; }
+window.closeDetailModal = closeDetailModal;
+document.getElementById('qDetailModal').addEventListener('click', e => { if (e.target.id === 'qDetailModal') closeDetailModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetailModal(); });
+window.copyQuestionId = function(btn) {
+const id = btn.dataset.id;
+const done = () => { const old = btn.textContent; btn.textContent = 'Đã chép'; setTimeout(() => { btn.textContent = old; }, 1200); };
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(id).then(done).catch(() => window.prompt('Sao chép ID:', id));
+} else {
+window.prompt('Sao chép ID:', id);
+}
+}
+window.viewQuestion = function(id) {
+const q = allQuestions.find(x => x.id === id);
+if (!q) return;
+const key = lessonKey(q);
+const lvl = LEVELS[normLevel(q.level)];
+const imgTag = (src, cls) => src ? `<img class="${cls}" src="${escapeHTML(src)}">` : '';
+let html = `<div class="meta-row">
+<span class="badge bg-wild">${escapeHTML(lessonLabel(key))}</span>
+<span class="badge bg-part">Phần ${escapeHTML(q.part === undefined ? '?' : q.part)}</span>
+<span class="badge ${lvl.cls}">${lvl.label}</span>
+<span class="id-chip">ID: ${escapeHTML(q.id)}</span>
+<button class="btn btn-sm btn-warning" data-id="${escapeHTML(q.id)}" onclick="copyQuestionId(this)">Sao chép ID</button>
+</div>`;
+html += `<div style="margin-bottom: 15px; font-size: 16px; line-height: 1.6;"><strong>Nội dung:</strong><br>${q.text === undefined || q.text === null ? '' : q.text}</div>`;
+if (q.img) {
+html += `<div style="text-align: center; margin-bottom: 15px;">${imgTag(q.img, 'q-img')}</div>`;
+}
+if (q.part === 1) {
+const opts = Array.isArray(q.options) ? q.options : [];
+const correctIdx = resolveCorrect(q);
+if (opts.length === 0) html += `<div class="warn-box">⚠️ Câu hỏi này không có danh sách đáp án (options).</div>`;
+else if (correctIdx === -1 || correctIdx >= opts.length) html += `<div class="warn-box">⚠️ Chưa xác định được đáp án đúng (correct = ${escapeHTML(q.correct === undefined ? 'không có' : JSON.stringify(q.correct))}).</div>`;
+html += `<div><strong>Các lựa chọn:</strong><ul style="list-style-type: none; padding-left: 0; margin-top: 10px;">`;
+opts.forEach((opt, idx) => {
+const isCorrect = (idx === correctIdx);
+html += `<li style="margin-bottom: 8px; color: ${isCorrect ? 'green' : 'inherit'}; font-weight: ${isCorrect ? 'bold' : 'normal'}; padding: 8px; border-radius: 5px; background: ${isCorrect ? '#E8F5E9' : '#FAFAFA'};">${isCorrect ? '✅' : '⚪'} ${String.fromCharCode(65 + idx)}. ${optText(opt)}${imgTag(hasImg(opt) ? opt.img : '', 'opt-img')}</li>`;
+});
+html += `</ul></div>`;
+} else if (q.part === 2) {
+const sts = Array.isArray(q.statements) ? q.statements : [];
+const answers = Array.isArray(q.answers) ? q.answers : [];
+if (sts.length === 0) html += `<div class="warn-box">⚠️ Câu hỏi này không có danh sách ý (statements).</div>`;
+if (answers.length !== sts.length) html += `<div class="warn-box">⚠️ Số ý (${sts.length}) khác số đáp án (${answers.length}).</div>`;
+html += `<div><strong>Các ý và Đáp án:</strong><ul style="list-style-type: none; padding-left: 0; margin-top: 10px;">`;
+sts.forEach((st, idx) => {
+const a = answers[idx];
+let tag = '<span style="float: right; font-weight: bold; color: #888;">CHƯA CÓ ĐÁP ÁN</span>';
+if (TRUE_VALUES.includes(a)) tag = '<span style="float: right; font-weight: bold; color: green;">ĐÚNG</span>';
+else if (FALSE_VALUES.includes(a)) tag = '<span style="float: right; font-weight: bold; color: red;">SAI</span>';
+html += `<li style="margin-bottom: 8px; padding: 8px; border-radius: 5px; background: #FAFAFA; overflow: hidden;">
+<strong>${String.fromCharCode(97 + idx)})</strong> ${optText(st)}${imgTag(hasImg(st) ? st.img : '', 'opt-img')} ${tag}
+</li>`;
+});
+html += `</ul></div>`;
+} else if (q.part === 3) {
+html += `<div style="margin-top: 15px; padding: 10px; background: #E8F5E9; border-radius: 5px; font-size: 16px;"><strong>Đáp án đúng:</strong> <span style="color: green; font-weight: bold; font-size: 1.2em;">${escapeHTML(q.answer)}</span></div>`;
+} else {
+html += `<div class="warn-box">⚠️ Thuộc tính part không hợp lệ (${escapeHTML(q.part)}).</div>`;
+}
+const body = document.getElementById('qDetailBody');
+body.innerHTML = html;
+document.getElementById('qDetailModal').style.display = 'block';
+renderMathIn(body);
+}
+function checkQuestion(q, seenText) {
+const errs = [];
+const letter = i => String.fromCharCode(65 + i);
+const text = q.text === undefined || q.text === null ? '' : String(q.text);
+if (text.trim() === '') errs.push('Bị thiếu nội dung câu hỏi (text).');
+else {
+const dupKey = previewText(text, 100000).toLowerCase().replace(/\s+/g, '');
+if (dupKey.length >= 10) {
+if (seenText.has(dupKey)) errs.push(`Trùng nội dung với câu ID: ${seenText.get(dupKey)}.`);
+else seenText.set(dupKey, q.id);
+}
+}
+if (lessonKey(q) === '__none') errs.push('Chưa gắn bài (thiếu lesson): câu sẽ nằm trong nhóm "Khác (chưa gắn bài)" và không ẩn được theo bài.');
+if (!isKnownLevel(q.level)) errs.push(`Mức độ không nhận dạng được: "${q.level}" (sẽ tính là Tự do).`);
+if (q.part === 1) {
+const opts = q.options;
+if (!Array.isArray(opts) || opts.length < 2) {
+errs.push('Số lượng đáp án < 2 hoặc sai định dạng mảng.');
+} else {
+const seen = new Set();
+opts.forEach((o, i) => {
+const t = optText(o).trim();
+if (!t && !hasImg(o)) errs.push(`Đáp án ${letter(i)} bị rỗng.`);
+else if (t) {
+if (seen.has(t)) errs.push(`Đáp án bị trùng lặp: "${t}".`);
+seen.add(t);
+}
+});
+}
+if (q.correct === null || q.correct === undefined) {
+errs.push('Không có đáp án đúng (correct bị null/undefined).');
+} else {
+const idx = resolveCorrect(q);
+if (idx === -1) errs.push(`Đáp án đúng (correct = ${JSON.stringify(q.correct)}) không hợp lệ (cần số nguyên từ 0 hoặc chữ A-D).`);
+else if (Array.isArray(opts) && idx >= opts.length) errs.push(`Đáp án đúng (correct = ${JSON.stringify(q.correct)}) vượt quá số lượng đáp án.`);
+else if (Array.isArray(opts) && !optText(opts[idx]).trim() && !hasImg(opts[idx])) errs.push(`Đáp án đúng được chọn (${letter(idx)}) nhưng nội dung bị rỗng.`);
+}
+} else if (q.part === 2) {
+const sts = q.statements;
+if (!Array.isArray(sts) || sts.length === 0) {
+errs.push('Không có mảng ý (statements).');
+} else {
+sts.forEach((s, i) => {
+if (!optText(s).trim() && !hasImg(s)) errs.push(`Ý ${String.fromCharCode(97 + i)} bị rỗng.`);
+});
+}
+if (!Array.isArray(q.answers)) {
+errs.push('Không có mảng đáp án (answers).');
+} else {
+if (Array.isArray(sts) && q.answers.length !== sts.length) errs.push(`Số ý (${sts.length}) khác số đáp án (${q.answers.length}).`);
+q.answers.forEach((a, i) => {
+if (!TRUE_VALUES.includes(a) && !FALSE_VALUES.includes(a)) errs.push(`Đáp án ý ${String.fromCharCode(97 + i)} không phải đúng/sai (đang là: ${JSON.stringify(a)}).`);
+});
+}
+} else if (q.part === 3) {
+if (q.answer === null || q.answer === undefined || q.answer === '') errs.push('Không có đáp án đúng (answer bị trống).');
+else if (!answerIsNumeric(q.answer)) errs.push(`Đáp án (answer = ${JSON.stringify(q.answer)}) không phải là số nên học sinh không thể trả lời đúng.`);
+} else {
+errs.push(`Thuộc tính part không hợp lệ (${q.part}).`);
+}
+return errs;
+}
+window.scanErrors = async function() {
+const btn = document.getElementById('btnScan');
+const resultDiv = document.getElementById('scanResult');
+btn.disabled = true;
+btn.innerHTML = '<span class="spinner"></span> Đang quét...';
+resultDiv.innerHTML = '<p style="color: var(--primary); font-weight: bold;">Đang kiểm tra dữ liệu...</p>';
+await new Promise(r => setTimeout(r, 30));
+try {
+const seenText = new Map();
+let errorHtml = '';
+let totalErrors = 0;
+let badQuestions = 0;
+allQuestions.forEach(q => {
+let errs;
+try {
+errs = checkQuestion(q, seenText);
+} catch (e) {
+errs = ['Dữ liệu bất thường, không kiểm tra được: ' + e.message];
+}
+if (errs.length === 0) return;
+totalErrors += errs.length;
+badQuestions++;
+errorHtml += `<div class="error-item">
+<div class="error-head">
+<strong>❌ Câu ID: ${escapeHTML(q.id)} (${escapeHTML(lessonLabel(lessonKey(q)))}, Phần ${escapeHTML(q.part === undefined ? '?' : q.part)})</strong>
+<button class="btn btn-sm" data-id="${escapeHTML(q.id)}" onclick="viewQuestion(this.dataset.id)">Xem câu hỏi</button>
+</div>
+<ul class="error-list">${errs.map(e => `<li>${escapeHTML(e)}</li>`).join('')}</ul>
+</div>`;
+});
+if (totalErrors === 0) {
+resultDiv.innerHTML = `<div style="padding: 20px; background: #E8F5E9; border-left: 5px solid #2E7D32; color: #1B5E20; border-radius: 6px; font-weight: bold; text-align: center;">✅ Tuyệt vời! Không phát hiện lỗi cấu trúc nào trong ${allQuestions.length} câu hỏi.</div>`;
+} else {
+resultDiv.innerHTML = `<div style="margin-bottom: 15px; color: var(--brown-d); font-weight: bold; font-size: 16px;">⚠️ Phát hiện ${totalErrors} lỗi ở ${badQuestions} câu, trong tổng số ${allQuestions.length} câu hỏi:</div>` + errorHtml;
+renderMathIn(resultDiv);
+}
+} catch (e) {
+console.error(e);
+resultDiv.innerHTML = `<p style="color: var(--brown-d); font-weight: bold;">❌ Quét bị gián đoạn: ${escapeHTML(e.message)}</p>`;
+} finally {
+btn.disabled = false;
+btn.innerHTML = '🚀 Bắt đầu quét';
+}
+}
+</script>
+</body>
+</html>
