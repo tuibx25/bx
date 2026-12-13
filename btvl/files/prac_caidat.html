@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thêm Luyện tập vào màn hình chính</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#004585">
+<style>
+:root { --primary: #004585; --brown: #8B4513; --bg: #f4f4f4; --line: #d9d9d9; --wheat: #F5F5DC; --ink: #222; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; justify-content: center; padding: 16px; touch-action: manipulation; }
+.card { width: 100%; max-width: 480px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,.06); align-self: flex-start; margin-top: 8px; }
+.logo { display: block; width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 14px; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+h1 { font-size: 21px; text-align: center; color: var(--primary); line-height: 1.3; margin-bottom: 8px; }
+.lead { text-align: center; color: #555; font-size: 15px; line-height: 1.5; margin-bottom: 18px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 12px 16px; border: 2px solid transparent; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none; margin-bottom: 10px; font-family: inherit; }
+.btn-main { background: var(--primary); color: #fff; }
+.btn-main:disabled { background: #9aa8b8; cursor: not-allowed; }
+.btn-sec { background: #fff; color: var(--primary); border-color: var(--primary); }
+.btn-ghost { background: var(--bg); color: #444; font-size: 15px; font-weight: 600; }
+.notice { border-radius: 10px; padding: 12px 14px; font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
+.notice.warn { background: #FFF4E5; border-left: 5px solid #E67E00; }
+.notice.ok { background: #E8F5E9; border-left: 5px solid #2E7D32; }
+.steps { background: var(--wheat); border-radius: 10px; padding: 14px 16px 6px; margin: 4px 0 14px; }
+.steps h2 { font-size: 16px; color: var(--brown); margin-bottom: 10px; }
+.steps ol { padding-left: 22px; }
+.steps li { margin-bottom: 10px; font-size: 15px; line-height: 1.5; }
+.steps .tip { font-size: 13px; color: #555; margin: 0 0 10px; }
+.share-icon { display: inline-block; vertical-align: -4px; width: 22px; height: 22px; }
+.hidden { display: none !important; }
+.footer-note { text-align: center; color: #777; font-size: 13px; margin-top: 8px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main class="card">
+<img class="logo" src="icon-192.png" alt="Luyện tập Vật lí">
+<h1>Thêm Luyện tập vào màn hình chính</h1>
+<p class="lead">Mở nhanh như một ứng dụng, không cần gõ lại địa chỉ mỗi lần luyện tập.</p>
+<div id="notice" class="notice hidden"></div>
+<button id="mainBtn" class="btn btn-main" type="button">📲 Thêm vào màn hình chính</button>
+<a id="openBtn" class="btn btn-sec" href="prac_andanh.html">▶ Mở trang luyện tập</a>
+<section id="steps" class="steps hidden">
+<h2 id="stepsTitle"></h2>
+<ol id="stepsList"></ol>
+<p id="stepsTip" class="tip"></p>
+</section>
+<button id="copyBtn" class="btn btn-ghost" type="button">🔗 Sao chép liên kết trang luyện tập</button>
+<p class="footer-note">Biểu tượng sẽ có tên "Luyện tập" trên màn hình chính.</p>
+</main>
+<script>
+(function () {
+const ua = navigator.userAgent || '';
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(ua);
+const inApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i.test(ua);
+const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+const mainBtn = document.getElementById('mainBtn');
+const openBtn = document.getElementById('openBtn');
+const notice = document.getElementById('notice');
+const steps = document.getElementById('steps');
+const SHARE = '<svg class="share-icon" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>';
+
+let targetUrl = new URL('prac_andanh.html', location.href).href;
+let deferredPrompt = null;
+let promptTimer = null;
+
+fetch('manifest.webmanifest').then(r => r.json()).then(m => {
+if (m && m.start_url) {
+targetUrl = new URL(m.start_url, new URL('manifest.webmanifest', location.href)).href;
+openBtn.href = targetUrl;
+}
+}).catch(() => {});
+
+function showNotice(kind, html) {
+notice.className = 'notice ' + kind;
+notice.innerHTML = html;
+}
+function showSteps(title, items, tip) {
+document.getElementById('stepsTitle').textContent = title;
+document.getElementById('stepsList').innerHTML = items.map(i => '<li>' + i + '</li>').join('');
+document.getElementById('stepsTip').textContent = tip || '';
+document.getElementById('stepsTip').classList.toggle('hidden', !tip);
+steps.classList.remove('hidden');
+}
+function showIOSSteps() {
+showSteps('Cách thêm trên iPhone / iPad', [
+'Bấm nút <b>▶ Mở trang luyện tập</b> ở trên (iPhone tạo biểu tượng cho đúng trang đang mở).',
+'Trong Safari, bấm nút <b>Chia sẻ</b> ' + SHARE + ' ở thanh dưới màn hình (iPad: thanh trên).',
+'Kéo xuống và chọn <b>Thêm vào Màn hình chính</b> (Add to Home Screen).',
+'Bấm <b>Thêm</b>. Biểu tượng xuất hiện trên màn hình chính.'
+], 'Nếu không thấy mục này, hãy mở trang bằng Safari.');
+}
+function showAndroidSteps() {
+showSteps('Cách thêm trên Android', [
+'Bấm menu <b>⋮</b> của trình duyệt (góc trên bên phải; Samsung Internet: nút <b>☰</b>).',
+'Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.',
+'Bấm <b>Thêm</b> hoặc <b>Cài đặt</b> để xác nhận.'
+], 'Nếu mục này mờ, trang có thể đã được thêm rồi. Hãy tìm biểu tượng "Luyện tập" trên màn hình chính.');
+}
+function showInAppSteps() {
+showNotice('warn', '⚠️ Bạn đang mở trang trong ứng dụng khác (Zalo, Facebook…). Các ứng dụng này <b>không cho thêm</b> vào màn hình chính.');
+showSteps('Cách mở bằng trình duyệt', [
+'Bấm <b>⋮</b> hoặc <b>···</b> ở góc màn hình.',
+'Chọn <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari), hoặc bấm nút sao chép liên kết bên dưới rồi dán vào trình duyệt.',
+'Quay lại trang này và bấm <b>Thêm vào màn hình chính</b>.'
+]);
+}
+function showDesktop() {
+showNotice('warn', 'ℹ️ Trang này dùng để thêm biểu tượng lên <b>điện thoại</b>. Hãy mở liên kết này bằng điện thoại.');
+}
+
+if (standalone) {
+showNotice('ok', '✅ Bạn đang dùng Luyện tập từ màn hình chính.');
+mainBtn.classList.add('hidden');
+} else if (inApp) {
+showInAppSteps();
+mainBtn.textContent = 'Hãy mở bằng Chrome hoặc Safari';
+mainBtn.disabled = true;
+} else if (isIOS) {
+mainBtn.textContent = '📲 Xem cách thêm trên iPhone';
+mainBtn.addEventListener('click', () => { showIOSSteps(); steps.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+showIOSSteps();
+} else {
+mainBtn.addEventListener('click', async () => {
+if (deferredPrompt) {
+const ev = deferredPrompt;
+deferredPrompt = null;
+ev.prompt();
+const choice = await ev.userChoice;
+if (choice && choice.outcome === 'accepted') {
+showNotice('ok', '✅ Đã thêm! Hãy tìm biểu tượng <b>Luyện tập</b> trên màn hình chính.');
+steps.classList.add('hidden');
+} else {
+showNotice('warn', 'Bạn đã bỏ qua. Bấm lại nút để thêm, hoặc làm theo hướng dẫn bên dưới.');
+showAndroidSteps();
+}
+} else {
+if (!isAndroid) { showDesktop(); } else { showAndroidSteps(); steps.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+});
+promptTimer = setTimeout(() => {
+if (!deferredPrompt) { if (isAndroid) showAndroidSteps(); else showDesktop(); }
+}, 1500);
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+e.preventDefault();
+deferredPrompt = e;
+if (promptTimer) clearTimeout(promptTimer);
+steps.classList.add('hidden');
+notice.className = 'notice hidden';
+});
+window.addEventListener('appinstalled', () => {
+deferredPrompt = null;
+showNotice('ok', '✅ Đã thêm! Hãy tìm biểu tượng <b>Luyện tập</b> trên màn hình chính.');
+steps.classList.add('hidden');
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+const btn = document.getElementById('copyBtn');
+const old = btn.textContent;
+const done = () => { btn.textContent = '✅ Đã sao chép'; setTimeout(() => { btn.textContent = old; }, 1500); };
+try {
+await navigator.clipboard.writeText(targetUrl);
+done();
+} catch (e) {
+window.prompt('Sao chép liên kết:', targetUrl);
+}
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
